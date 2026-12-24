@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Four Seasons Weather</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Times New Roman", serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 25px;
+            color: white;
+            background-color: #333;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            transition: background-image 0.5s ease;
+        }
+
+        .weather-card {
+            width: 100%;
+            max-width: 450px;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 25px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            font-size: 38px;
+            margin-bottom: 10px;
+            letter-spacing: 3px;
+        }
+
+        .location {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        #date {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        #season {
+            font-size: 24px;
+            margin: 15px 0;
+        }
+
+        #temperature {
+            font-size: 75px;
+            font-weight: bold;
+        }
+
+        #description {
+            font-size: 22px;
+            margin-bottom: 20px;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .detail-box {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+        }
+
+        .detail-box h3 {
+            margin-top: 8px;
+        }
+
+        .advice {
+            margin-top: 20px;
+            padding: 18px;
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 15px;
+            line-height: 1.5;
+        }
+
+        .advice h3 {
+            margin-bottom: 8px;
+        }
+
+        .season-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 20px;
+            font-family: "Times New Roman", serif;
+            font-size: 16px;
+            cursor: pointer;
+            background: white;
+            color: #222;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            background: #e4e4e4;
+        }
+
+        .refresh {
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .spring {
+            background: #f7c6db;
+        }
+
+        .summer {
+            background: #ffe29a;
+        }
+
+        .autumn {
+            background: #e5a06c;
+        }
+
+        .winter {
+            background: #c3e4ff;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="weather-card">
+
+        <h1>Four Seasons</h1>
+
+        <p class="location">
+            📍 Kuruman, Northern Cape
+        </p>
+
+        <p id="date"></p>
+
+        <div id="season"></div>
+
+        <div id="temperature">--°C</div>
+
+        <div id="description">
+            Loading weather...
+        </div>
+
+        <div class="details">
+
+            <div class="detail-box">
+                <p>💧 Humidity</p>
+                <h3 id="humidity">--</h3>
+            </div>
+
+            <div class="detail-box">
+                <p>💨 Wind Speed</p>
+                <h3 id="wind">--</h3>
+            </div>
+
+            <div class="detail-box">
+                <p>🌡️ Feels Like</p>
+                <h3 id="feels">--</h3>
+            </div>
+
+            <div class="detail-box">
+                <p>🌧️ Rain Chance</p>
+                <h3 id="rain">--</h3>
+            </div>
+
+        </div>
+
+        <div class="advice">
+            <h3>✨ Weather Suggestions</h3>
+            <p id="suggestion">Loading...</p>
+        </div>
+
+        <div class="season-buttons">
+
+            <button class="spring"
+                onclick="changeBackground('Spring')">
+                🌸 Spring
+            </button>
+
+            <button class="summer"
+                onclick="changeBackground('Summer')">
+                ☀️ Summer
+            </button>
+
+            <button class="autumn"
+                onclick="changeBackground('Autumn')">
+                🍂 Autumn
+            </button>
+
+            <button class="winter"
+                onclick="changeBackground('Winter')">
+                ❄️ Winter
+            </button>
+
+        </div>
+
+        <button class="refresh"
+            onclick="getWeather()">
+            🔄 Refresh Weather
+        </button>
+
+        <button class="refresh"
+            onclick="setCurrentSeason()">
+            🌍 Current Season
+        </button>
+
+    </div>
+
+    <script>
+
+        // Four seasonal background pictures
+
+        const backgrounds = {
+
+            Spring:
+            "https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1920&q=85",
+
+            Summer:
+            "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=85",
+
+            Autumn:
+            "https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=1920&q=85",
+
+            Winter:
+            "https://images.unsplash.com/photo-1418985991508-e47386d96a71?auto=format&fit=crop&w=1920&q=85"
+
+        };
+
+        const seasonIcons = {
+            Spring: "🌸",
+            Summer: "☀️",
+            Autumn: "🍂",
+            Winter: "❄️"
+        };
+
+        // Change background picture
+
+        function changeBackground(season) {
+
+            document.body.style.backgroundImage =
+                `url("${backgrounds[season]}")`;
+
+            document.getElementById("season").innerText =
+                seasonIcons[season] + " " + season;
+        }
+
+        // South African seasons
+
+        function setCurrentSeason() {
+
+            const month = new Date().getMonth();
+
+            let season;
+
+            if (month === 11 || month <= 1) {
+
+                season = "Summer";
+
+            } else if (month <= 4) {
+
+                season = "Autumn";
+
+            } else if (month <= 7) {
+
+                season = "Winter";
+
+            } else {
+
+                season = "Spring";
+            }
+
+            changeBackground(season);
+        }
+
+        // Display today's date
+
+        document.getElementById("date").innerText =
+            new Date().toLocaleDateString("en-ZA", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+                timeZone: "Africa/Johannesburg"
+            });
+
+        // Weather descriptions
+
+        function weatherDescription(code) {
+
+            if (code === 0) return "☀️ Clear Sky";
+
+            if (code <= 3) return "☁️ Cloudy";
+
+            if (code <= 48) return "🌫️ Foggy";
+
+            if (code <= 57) return "🌦️ Drizzle";
+
+            if (code <= 67) return "🌧️ Rainy";
+
+            if (code <= 77) return "❄️ Snow";
+
+            if (code <= 82) return "🌦️ Rain Showers";
+
+            if (code <= 86) return "🌨️ Snow Showers";
+
+            return "⛈️ Thunderstorm";
+        }
+
+        // Weather suggestions
+
+        function giveAdvice(temp, rain, code) {
+
+            if (code >= 95) {
+                return "Thunderstorms are expected. Stay indoors when thunder is nearby.";
+            }
+
+            if (rain >= 60) {
+                return "Carry an umbrella and wear waterproof shoes.";
+            }
+
+            if (temp >= 35) {
+                return "It is very hot! Drink water, wear sunscreen and avoid excessive heat.";
+            }
+
+            if (temp >= 25) {
+                return "Wear light clothing, sunglasses and sunscreen.";
+            }
+
+            if (temp >= 18) {
+                return "Lovely weather! Wear comfortable clothes.";
+            }
+
+            if (temp >= 10) {
+                return "Wear a warm jacket or sweater.";
+            }
+
+            return "It is cold! Wear a thick jacket, scarf and warm clothes.";
+        }
+
+        // Live weather API
+
+        async function getWeather() {
+
+            const url =
+                "https://api.open-meteo.com/v1/forecast" +
+                "?latitude=-27.45" +
+                "&longitude=23.43" +
+                "&current=temperature_2m," +
+                "relative_humidity_2m," +
+                "apparent_temperature," +
+                "weather_code,wind_speed_10m" +
+                "&daily=precipitation_probability_max" +
+                "&timezone=Africa%2FJohannesburg";
+
+            try {
+
+                document.getElementById("description").innerText =
+                    "Loading weather...";
+
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                    throw new Error("Weather unavailable");
+                }
+
+                const data = await response.json();
+
+                const weather = data.current;
+
+                const temp = weather.temperature_2m;
+
+                const rain =
+                    data.daily.precipitation_probability_max[0];
+
+                document.getElementById("temperature").innerText =
+                    Math.round(temp) + "°C";
+
+                document.getElementById("humidity").innerText =
+                    weather.relative_humidity_2m + "%";
+
+                document.getElementById("wind").innerText =
+                    weather.wind_speed_10m + " km/h";
+
+                document.getElementById("feels").innerText =
+                    Math.round(weather.apparent_temperature) + "°C";
+
+                document.getElementById("rain").innerText =
+                    rain + "%";
+
+                document.getElementById("description").innerText =
+                    weatherDescription(weather.weather_code);
+
+                document.getElementById("suggestion").innerText =
+                    giveAdvice(temp, rain, weather.weather_code);
+
+            } catch (error) {
+
+                document.getElementById("description").innerText =
+                    "Weather unavailable";
+
+                document.getElementById("suggestion").innerText =
+                    "Check your internet connection and refresh.";
+
+                console.error(error);
+            }
+        }
+
+        // Start the website
+
+        setCurrentSeason();
+
+        getWeather();
+
+        // Update weather every 15 minutes
+
+        setInterval(getWeather, 900000);
+
+    </script>
+
+</body>
+</html>
